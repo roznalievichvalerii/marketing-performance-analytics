@@ -1,5 +1,5 @@
 WITH all_ads_data AS (
-    -- 1-5. Збираємо дані Facebook Ads та приєднуємо назви кампаній і сегментів
+    -- Збираємо дані Facebook Ads та приєднуємо назви кампаній і сегментів
     SELECT
         fbd.ad_date,
         'Facebook' AS source,
@@ -16,7 +16,7 @@ WITH all_ads_data AS (
     LEFT JOIN facebook_campaign fc ON fbd.campaign_id = fc.campaign_id
     LEFT JOIN facebook_adset fa ON fbd.adset_id = fa.adset_id
     UNION ALL
-    -- 6. Додаємо дані Google Ads (структура колонок повністю збігається)
+    -- Додаємо дані Google Ads (структура колонок повністю збігається)
     SELECT
         gad.ad_date,
         'Google' AS source,
@@ -36,12 +36,12 @@ SELECT
     source,
     campaign_name,
     adset_name,
-    -- 7. Витягуємо та декодуємо utm_campaign (якщо значення 'nan', замінюємо на NULL)
+    -- Витягуємо та декодуємо utm_campaign (якщо значення 'nan', замінюємо на NULL)
     CASE
         WHEN LOWER(SUBSTRING(url_parameters FROM 'utm_campaign=([^&#]+)')) = 'nan' THEN NULL
         ELSE url_decode(SUBSTRING(url_parameters FROM 'utm_campaign=([^&#]+)'))
     END AS utm_campaign,
-    -- 8-9. Замінюємо NULL на 0 та рахуємо сумарні метрики
+    -- Замінюємо NULL на 0 та рахуємо сумарні метрики
     SUM(COALESCE(spend, 0)) AS total_spend,
     SUM(COALESCE(clicks, 0)) AS total_clicks,
     SUM(COALESCE(impressions, 0)) AS total_impressions,
